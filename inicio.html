@@ -4,23 +4,213 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>IsO</title>
-  <link rel="icon" href="imagenes\icono.png">
-  <link rel="stylesheet" href="css\inicioStyle.css">
-  <script defer src="js\iniciojs.js"></script>
+  <link rel="icon" href="imagenes/icono.png">
+  <link rel="stylesheet" href="css/inicioStyle.css">
+  <script defer src="js/iniciojs.js"></script>
 </head>
 
 <body>
-  <main
-    class="stage"
-    id="stage"
-    role="img"
-    tabindex="0"
-    aria-label="Obra interactiva: la imagen pierde resolución al mover el cursor o arrastrar el dedo."
-  >
-    <div class="layers" id="layers" aria-hidden="true">
-      <img class="layer layer--base" src="imagenes\inicioMain.JPG" fetchpriority="high">
-    </div>
-  </main>
+  <!-- Texto de arriba: editá acá el texto que acompaña a la obra.
+       La frase con role="button" desarma la obra (ver sección 9 del JS). -->
+  <p class="intro">
+    La IsO: ya está en marcha desde el momento en que la imagen está
+    <span class="intro-accion" role="button" tabindex="0" data-desarmar>harta de los órganos y
+    quiere deshacerse de ellos</span>, o bien los pierde.
+  </p>
+
+  <div class="stage-wrap">
+    <main
+      class="stage"
+      id="stage"
+      role="group"
+      tabindex="0"
+      aria-label="Obra interactiva: la imagen pierde resolución al mover el cursor o arrastrar el dedo."
+    >
+      <div class="layers" id="layers" aria-hidden="true">
+        <img class="layer layer--base" src="imagenes/inicioMain.JPG" fetchpriority="high">
+      </div>
+
+      <!-- Lo que hay detrás de la imagen: aparece cuando se arrancan pedazos.
+           El JS lo recorta a la forma de los huecos (ver layoutReveal).
+           data-file = qué ventana abre | data-open = cuántos clics hacen falta.
+           data-src = la imagen se descarga después de la principal, para no
+           espoilear la sorpresa (ver loadRevealImages en el JS). -->
+      <div class="reveal" id="reveal">
+        <figure class="reveal-item" data-file="compresion" data-open="double">
+          <img class="reveal-icon" data-src="imagenes/unoInicio.png" alt="">
+          <figcaption class="reveal-label">compresión.txt</figcaption>
+        </figure>
+
+        <figure class="reveal-item" data-file="pobre" data-open="click">
+          <img class="reveal-icon" data-src="imagenes/dosInicio.png" alt="">
+          <figcaption class="reveal-label">imagen_pobre.txt</figcaption>
+        </figure>
+
+        <figure class="reveal-item" data-file="algoritmo" data-open="double">
+          <img class="reveal-icon" data-src="imagenes/tresInicio.png" alt="">
+          <figcaption class="reveal-label">algoritmo.jpg</figcaption>
+        </figure>
+      </div>
+    </main>
+
+    <!-- Imagen final: reemplaza a la principal y a los tres íconos después de
+         varios toques en la frase (ver showFinalImage en la sección 9 del JS).
+         Se descarga en segundo plano, por eso arranca con data-src. -->
+    <figure class="final" id="final" hidden>
+      <img class="final__image" id="final-image" data-src="imagenes/teresaInicio.png" alt="">
+      <figcaption class="final__caption">
+        <a class="final__link" href="perderelrostro.html">Perder el rostro</a>
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="pieces" id="pieces" aria-hidden="true"></div>
+
+  <!-- Las ventanas que abren los íconos. El texto de las dos primeras se edita
+       acá adentro, en los <p>; la tercera muestra una imagen. Se abren desde
+       el JS (ver sección 8). -->
+  <div class="windows" id="windows">
+    <section class="window" data-window="compresion" role="dialog" aria-label="compresión.txt" hidden>
+      <header class="window__bar">
+        <span class="window__title">compresión.txt</span>
+        <button class="window__close" type="button" aria-label="Cerrar compresión.txt">×</button>
+      </header>
+      <div class="window__body">
+        <p>
+          La <a href="https://es.wikipedia.org/wiki/Joint_Photographic_Experts_Group" target="_blank" rel="noopener noreferrer" data-open-window="jpeg">compresión JPEG</a> generalmente se utiliza para tener imágenes de buena calidad pero que
+          ocupen poco espacio, en consecuencia estos algoritmos producen pérdida de información.
+        </p>
+        <p>
+          Esto quiere decir, en pocas palabras, que al revertir el proceso de compresión y
+          descompresión no se obtendrá exactamente la imagen original.
+        </p>
+        <p>
+          El algoritmo funciona con el <a href="https://es.wikipedia.org/wiki/YCbCr" target="_blank" rel="noopener noreferrer" data-open-window="ycbcr">espacio de color YCbCr</a>: se trata de tres canales. Un canal
+          correspondiente a la luminancia (Y) y otros dos dedicados al color de la imagen (Cb y Cr).
+        </p>
+        <p>
+          Debido a que el ojo humano es más sensible a los cambios de luz que a los cambios de color,
+          el formato JPG comprime mucho más los <a href="https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/CCD.png/500px-CCD.png" target="_blank" rel="noopener noreferrer" data-open-window="ccd">espacios de color Cb y Cr</a>.
+        </p>
+        <p>
+          Luego viene la compresión del campo de luminancia de la imagen llamada transformación
+          discreta del coseno (DCT).
+        </p>
+        <p>
+          En este paso se convierte la imagen a un lenguaje de frecuencias (qué tan rápido cambia el
+          color y el brillo en una imagen).
+        </p>
+        <p>
+          Sin adentrarnos en detalles técnicos que resultan bastante complejos para esta instancia,
+          podemos decir que la imagen entera se analiza en bloques de 8x8 píxeles y, luego, se
+          intenta reconstruir esta delimitación con los bloques que se encuentran en la imagen
+          <a href="#" data-open-window="algoritmo">algoritmo.img</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="window" data-window="pobre" role="dialog" aria-label="imagen_pobre.txt" hidden>
+      <header class="window__bar">
+        <span class="window__title">imagen_pobre.txt</span>
+        <button class="window__close" type="button" aria-label="Cerrar imagen_pobre.txt">×</button>
+      </header>
+      <div class="window__body">
+        <p>
+          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean commodo ligula eget dolor.
+          Aenean massa. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur
+          ridiculus mus. Donec quam felis, ultricies nec, pellentesque eu, pretium quis, sem.
+        </p>
+        <p>
+          Nulla consequat massa quis enim. Donec pede justo, fringilla vel, aliquet nec, vulputate
+          eget, arcu. In enim justo, rhoncus ut, imperdiet a, venenatis vitae, justo. Nullam dictum
+          felis eu pede mollis pretium. Integer tincidunt. Cras dapibus.
+        </p>
+        <p>
+          Vivamus elementum semper nisi. Aenean vulputate eleifend tellus. Aenean leo ligula,
+          porttitor eu, consequat vitae, eleifend ac, enim. Aliquam lorem ante, dapibus in, viverra
+          quis, feugiat a, tellus. Phasellus viverra nulla ut metus varius laoreet.
+        </p>
+        <p>
+          Quisque rutrum. Aenean imperdiet. Etiam ultricies nisi vel augue. Curabitur ullamcorper
+          ultricies nisi. Nam eget dui. Etiam rhoncus. Maecenas tempus, tellus eget condimentum
+          rhoncus, sem quam semper libero, sit amet adipiscing sem neque sed ipsum.
+        </p>
+        <p>
+          Nam quam nunc, blandit vel, luctus pulvinar, hendrerit id, lorem. Maecenas nec odio et ante
+          tincidunt tempus. Donec vitae sapien ut libero venenatis faucibus. Nullam quis ante. Etiam
+          sit amet orci eget eros faucibus tincidunt. Duis leo. Sed fringilla mauris sit amet nibh.
+        </p>
+        <p>
+          Donec sodales sagittis magna. Sed consequat, leo eget bibendum sodales, augue velit cursus
+          nunc, quis gravida magna mi a libero. Fusce vulputate eleifend sapien. Vestibulum purus
+          quam, scelerisque ut, mollis sed, nonummy id, metus. Nullam accumsan lorem in dui.
+        </p>
+      </div>
+    </section>
+
+    <!-- Esta ventana muestra una imagen en lugar de texto. -->
+    <section class="window" data-window="algoritmo" role="dialog" aria-label="algoritmo.jpg" hidden>
+      <header class="window__bar">
+        <span class="window__title">algoritmo.jpg</span>
+        <button class="window__close" type="button" aria-label="Cerrar algoritmo.jpg">×</button>
+      </header>
+      <div class="window__body window__body--image">
+        <img
+          class="window__image"
+          src="imagenes/inicioJPG.png"
+          alt="Ejemplo de los bloques y artefactos que deja la compresión JPEG."
+        >
+      </div>
+    </section>
+
+    <!-- Ventanas de las webs enlazadas desde el texto.
+         El iframe y la imagen remota no se cargan hasta que abrís la ventana
+         (por eso data-src): así la obra no espera a Wikipedia al iniciar. -->
+    <section class="window" data-window="jpeg" role="dialog" aria-label="compresión JPEG" hidden>
+      <header class="window__bar">
+        <span class="window__title">compresión JPEG</span>
+        <button class="window__close" type="button" aria-label="Cerrar compresión JPEG">×</button>
+      </header>
+      <div class="window__body window__body--frame">
+        <iframe
+          class="window__frame"
+          data-src="https://es.wikipedia.org/wiki/Joint_Photographic_Experts_Group"
+          title="Artículo de Wikipedia sobre el grupo JPEG"
+        ></iframe>
+      </div>
+      <span class="window__resize" aria-hidden="true"></span>
+    </section>
+
+    <section class="window" data-window="ycbcr" role="dialog" aria-label="YCbCr" hidden>
+      <header class="window__bar">
+        <span class="window__title">YCbCr</span>
+        <button class="window__close" type="button" aria-label="Cerrar YCbCr">×</button>
+      </header>
+      <div class="window__body window__body--frame">
+        <iframe
+          class="window__frame"
+          data-src="https://es.wikipedia.org/wiki/YCbCr"
+          title="Artículo de Wikipedia sobre YCbCr"
+        ></iframe>
+      </div>
+      <span class="window__resize" aria-hidden="true"></span>
+    </section>
+
+    <section class="window" data-window="ccd" role="dialog" aria-label="CCD.png" hidden>
+      <header class="window__bar">
+        <span class="window__title">CCD.png</span>
+        <button class="window__close" type="button" aria-label="Cerrar CCD.png">×</button>
+      </header>
+      <div class="window__body window__body--image">
+        <img
+          class="window__image"
+          data-src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/CCD.png/500px-CCD.png"
+          alt="Imagen de ejemplo de las muestras de color de un sensor CCD."
+        >
+      </div>
+      <span class="window__resize" aria-hidden="true"></span>
+    </section>
+  </div>
 
   <div class="loading" id="loading" role="status" aria-live="polite" hidden>
     <span class="loading__mark" aria-hidden="true"></span>

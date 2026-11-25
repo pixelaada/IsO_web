@@ -47,6 +47,10 @@ body {
 /* Texto de arriba: el ancho y el tamaño se ajustan acá. */
 .intro {
   flex: none;
+  /* Por encima de los pedazos que revolotean: la frase siempre se puede tocar
+     de nuevo para reiniciar el gesto (aunque siga por debajo de las ventanas). */
+  position: relative;
+  z-index: 21;
   margin: 0;
   max-width: 36rem;
   color: var(--muted);
@@ -54,6 +58,34 @@ body {
   line-height: 1.6;
   text-align: center;
   text-wrap: pretty;
+}
+
+/* Frase clickeable del texto de arriba: desarma la obra (sección 9 del JS). */
+.intro-accion {
+  color: #c42b1c;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.intro-accion:hover {
+  color: #ff5a4a;
+}
+
+.intro-accion:focus-visible {
+  color: #ff5a4a;
+  outline: 2px solid #c42b1c;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Después del reemplazo la frase sigue roja y subrayada, pero ya no se toca. */
+.intro-accion.intro-accion--quieta {
+  cursor: default;
+}
+
+.intro-accion.intro-accion--quieta:hover {
+  color: #c42b1c;
 }
 
 /* Toma todo el alto que sobra después del texto. */
@@ -103,6 +135,9 @@ body {
   inset: 0;
   /* Fondo opaco: dentro del hueco tapa la imagen y solo se ven los iconos. */
   background: var(--bg);
+  /* Arranca tapado del todo (sin huecos) para que no se vea antes de tiempo.
+     El JS lo vuelve a calcular en layoutReveal(). */
+  clip-path: inset(100%);
   /* Contenedor de tamaño: permite medir el texto en cqw (% del ancho del escenario). */
   container-type: size;
   display: flex;
@@ -139,6 +174,76 @@ body {
   line-height: 1.2;
   text-align: center;
   white-space: nowrap;
+}
+
+/* Imagen final: ocupa el lugar de la obra cuando la frase ya se tocó lo
+   suficiente (ver showFinalImage en la sección 9 del JS). */
+.final {
+  display: grid;
+  /* La imagen se lleva todo el alto que sobra; el texto rojo va abajo. */
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  align-items: center;
+  gap: clamp(6px, 2cqh, 18px);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  pointer-events: none;
+  animation: finalIn 380ms ease both;
+}
+
+/* Entra entera y conserva su proporción: no se recorta ni se deforma. */
+.final__image {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
+.final__caption {
+  margin: 0;
+  color: #c42b1c;
+  font-size: clamp(0.7rem, 3cqh, 1.05rem);
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+/* La frase es el link a la página de los rostros. La figura entera no recibe
+   clics, así que el link se habilita solo a sí mismo. */
+.final__link {
+  color: #c42b1c;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.final__link:hover {
+  color: #ff5a4a;
+}
+
+.final__link:focus-visible {
+  color: #ff5a4a;
+  outline: 2px solid #c42b1c;
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+@keyframes finalIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .layers {
@@ -279,6 +384,54 @@ body {
   outline: none;
 }
 
+/* Esquinita para estirar las ventanas que muestran webs (ver js/iniciojs.js). */
+.window__resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+
+/* Las dos rayitas diagonales de la esquina. */
+.window__resize::before {
+  content: "";
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid rgba(232, 228, 220, 0.45);
+  border-bottom: 2px solid rgba(232, 228, 220, 0.45);
+}
+
+.window__resize:hover::before {
+  border-color: rgba(232, 228, 220, 0.85);
+}
+
+/* Ventanas que pierden definición y se achican cuando se toca la frase (sección 9
+   del JS). Cada escalón imita una de las versiones comprimidas de la imagen. */
+.window--closing {
+  pointer-events: none;
+  transition: transform 240ms linear, opacity 240ms linear, background-color 160ms linear;
+  transform-origin: center center;
+}
+
+/* Páginas web (iframe): la definición se va suave, como el cruce de las capas. */
+.window--closing--blur {
+  transition: filter 240ms linear, transform 240ms linear, opacity 240ms linear;
+}
+
+/* Texto e imagen: el pixelado baja de resolución a saltos, así que el filtro
+   cambia de golpe. Fondo opaco para que cada bloque tenga su color y no se
+   mezcle con la obra de atrás; sin sombra, porque el filtro la recorta. */
+.window--closing--pixel {
+  background-color: #202020;
+  box-shadow: none;
+}
+
 /* Cuerpo del archivo: scrollea cuando el texto no entra. */
 .window__body {
   flex: 1 1 auto;
@@ -302,11 +455,43 @@ body {
   margin-bottom: 0;
 }
 
+/* Enlaces dentro del texto de las ventanas. */
+.window__body a {
+  color: #a8c6ff;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.window__body a:hover,
+.window__body a:focus-visible {
+  color: #ffffff;
+}
+
 /* Ventana con imagen: la foto se adapta al tamaño de la ventana, sin deformarse. */
 .window__body--image {
   position: relative;
   overflow: hidden;
   padding: 0;
+}
+
+/* Ventana con una web adentro: el iframe ocupa todo el cuerpo.
+   (El fondo blanco se ve mientras la página carga.) */
+.window__body--frame {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  background: #ffffff;
+}
+
+.window__frame {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #ffffff;
 }
 
 .window__image {

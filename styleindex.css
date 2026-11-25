@@ -62,8 +62,28 @@ a{
     font-style: italic;
 }
 
-/* --- SIN REGLAS GENERALES DE HOVER SOBRE SPANS --- */
-.dejamos que el JavaScript maneje todo individualmente por evento mouseenter/mouseleave
+/* Cada palabra se dibuja en un canvas de baja resolución (ver jsindex.js). */
+.palabra {
+    position: relative;
+    display: inline-block;
+    /* El texto real queda invisible: lo que se ve es el canvas. */
+    color: transparent;
+}
+
+.palabra canvas {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    /* Al estirar un canvas chiquito, los píxeles se ven cuadrados. */
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+}
+
+/* --- SIN REGLAS GENERALES DE HOVER SOBRE SPANS ---
+   El JavaScript maneja todo individualmente por evento pointerenter/pointerleave. */
 
 .imagenenter{
     width: 120px;

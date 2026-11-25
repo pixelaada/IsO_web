@@ -24,6 +24,8 @@ const CONFIG = {
   degradePerPx: 1 / 3200, // cuánto suma cada píxel que recorre el puntero (1 = cruzar la pantalla)
   holdPerSecond: 0.035,   // cuánto suma por segundo si el puntero se queda quieto encima
   tearFrom: 0.6,          // desgaste (0 a 1) a partir del cual se pueden arrancar pedazos
+  finalSrc: 'imagenes/teresaInicio.png', // imagen que reemplaza la obra al final
+  finalTaps: 4,           // toques efectivos en la frase que hacen falta para el cambio
 };
 
 // ─────────────────────────────────────────────────────────────
@@ -39,6 +41,8 @@ const hud = document.querySelector('#hud');
 const revealEl = document.querySelector('#reveal');
 const piecesEl = document.querySelector('#pieces');
 const windowsEl = document.querySelector('#windows');
+const finalEl = document.querySelector('#final');
+const finalImage = document.querySelector('#final-image');
 const debug = new URLSearchParams(location.search).has('debug');
 
 // ─────────────────────────────────────────────────────────────
@@ -536,6 +540,9 @@ function tearCell(cell) {
   piece.style.height = `${canvas.height}px`;
   piece.style.left = `${Math.round(left + rect.left)}px`;
   piece.style.top = `${Math.round(top + rect.top)}px`;
+  // Se guarda dónde nació: así después sabemos cuáles nunca se movieron.
+  piece.dataset.homeLeft = piece.style.left;
+  piece.dataset.homeTop = piece.style.top;
   piecesEl.append(piece);
 
   return piece;
@@ -549,6 +556,19 @@ function movePiece(piece, clientX, clientY, offsetX, offsetY) {
   // y el pedazo se ve "temblar" mientras se mueve.
   const left = Math.round(clientX - offsetX);
   const top = Math.round(clientY - offsetY);
+
+  // Si se separó bastante de donde nació, cuenta como movido por la persona.
+  // (La deriva del efecto mueve el pedazo sin pasar por acá.)
+  if (piece.dataset.moved !== 'true') {
+    const homeLeft = parseFloat(piece.dataset.homeLeft);
+    const homeTop = parseFloat(piece.dataset.homeTop);
+    const MOVED_DISTANCE = 12; // px: menos que esto es "quedó en su lugar"
+
+    if (Math.hypot(left - homeLeft, top - homeTop) > MOVED_DISTANCE) {
+      piece.dataset.moved = 'true';
+    }
+  }
+
   piece.style.left = `${Math.min(Math.max(left, 0), maxLeft)}px`;
   piece.style.top = `${Math.min(Math.max(top, 0), maxTop)}px`;
 }
@@ -574,6 +594,16 @@ function layoutReveal() {
   revealEl.style.clipPath = partes.length
     ? `path('${partes.join(' ')}')`
     : 'inset(100%)';
+}
+
+// Las imágenes de atrás se cargan recién después de la imagen principal: si
+// cargaran antes, se verían por un instante y arruinarían la sorpresa.
+function loadRevealImages() {
+  for (const image of revealEl.querySelectorAll('img[data-src]')) {
+    if (!image.getAttribute('src')) {
+      image.setAttribute('src', image.dataset.src);
+    }
+  }
 }
 
 function grab(piece, pointerId, offsetX, offsetY) {
@@ -734,8 +764,18 @@ function openWindow(name) {
     return;
   }
 
+  cancelDissolve(win); // si se estaba apagando, vuelve a la vida
+
   if (win.hidden) {
     win.hidden = false;
+
+    // La primera vez que se abre, se carga lo que quedó pendiente: el iframe de
+    // una web o una imagen remota (ver data-src en inicio.html).
+    for (const element of win.querySelectorAll('[data-src]')) {
+      if (!element.getAttribute('src')) {
+        element.setAttribute('src', element.dataset.src);
+      }
+    }
 
     // La primera vez aparece centrada sobre la obra; la segunda, un poco corrida
     // para que se note que hay dos. Después cada una queda donde la dejaste.
@@ -763,6 +803,18 @@ windowsEl.addEventListener('click', (event) => {
   if (close) {
     close.closest('.window').hidden = true;
   }
+});
+
+// Enlaces del texto que abren otra ventana de la obra (por ejemplo "algoritmo.img").
+windowsEl.addEventListener('click', (event) => {
+  const link = event.target.closest('[data-open-window]');
+
+  if (!link) {
+    return;
+  }
+
+  event.preventDefault();
+  openWindow(link.dataset.openWindow);
 });
 
 // Arrastrar la ventana desde su barra de título.
@@ -812,9 +864,91 @@ function endWindowDrag(event) {
 window.addEventListener('pointerup', endWindowDrag);
 window.addEventListener('pointercancel', endWindowDrag);
 
+// ── Estirar las ventanas de las webs desde su esquina ──
+// Solo las que tienen la esquinita (.window__resize) en el HTML.
+const MIN_WINDOW_W = 260; // ancho mínimo al estirar
+const MIN_WINDOW_H = 180; // alto mínimo al estirar
+
+let resizingWindow = null;
+
+windowsEl.addEventListener('pointerdown', (event) => {
+  const handle = event.target.closest('.window__resize');
+
+  if (!handle || event.button > 0) {
+    return;
+  }
+
+  const win = handle.closest('.window');
+  const rect = win.getBoundingClientRect();
+
+  event.preventDefault();
+  resizingWindow = {
+    element: win,
+    pointerId: event.pointerId,
+    startX: event.clientX,
+    startY: event.clientY,
+    startWidth: rect.width,
+    startHeight: rect.height,
+  };
+
+  try {
+    handle.setPointerCapture(event.pointerId);
+  } catch {
+    // Los eventos sintéticos no permiten capturar el puntero.
+  }
+
+  windowZ += 1;
+  win.style.zIndex = String(windowZ);
+});
+
+window.addEventListener('pointermove', (event) => {
+  if (!resizingWindow || event.pointerId !== resizingWindow.pointerId) {
+    return;
+  }
+
+  const win = resizingWindow.element;
+  const rect = win.getBoundingClientRect();
+
+  // No dejar que se pase del borde de la pantalla.
+  const maxWidth = Math.max(MIN_WINDOW_W, window.innerWidth - rect.left - 8);
+  const maxHeight = Math.max(MIN_WINDOW_H, window.innerHeight - rect.top - 8);
+  const width = Math.min(
+    resizingWindow.startWidth + event.clientX - resizingWindow.startX,
+    maxWidth,
+  );
+  const height = Math.min(
+    resizingWindow.startHeight + event.clientY - resizingWindow.startY,
+    maxHeight,
+  );
+
+  win.style.width = `${Math.round(Math.max(MIN_WINDOW_W, width))}px`;
+  win.style.height = `${Math.round(Math.max(MIN_WINDOW_H, height))}px`;
+});
+
+function endWindowResize(event) {
+  if (resizingWindow && event.pointerId === resizingWindow.pointerId) {
+    resizingWindow = null;
+  }
+}
+
+window.addEventListener('pointerup', endWindowResize);
+window.addEventListener('pointercancel', endWindowResize);
+
 // Si achicás la ventana del navegador, las que están abiertas vuelven a entrar.
 function keepWindowsInside() {
   for (const win of windowsEl.querySelectorAll('.window:not([hidden])')) {
+    // Si alguna quedó más grande que la pantalla, primero se achica.
+    const maxWidth = window.innerWidth - 8;
+    const maxHeight = window.innerHeight - 8;
+
+    if (win.offsetWidth > maxWidth) {
+      win.style.width = `${maxWidth}px`;
+    }
+
+    if (win.offsetHeight > maxHeight) {
+      win.style.height = `${maxHeight}px`;
+    }
+
     const rect = win.getBoundingClientRect();
     moveWindow(win, rect.left, rect.top);
   }
@@ -891,7 +1025,470 @@ stage.addEventListener('pointerleave', () => {
 });
 
 // ─────────────────────────────────────────────────────────────
-// 9. Arranque y regeneración al cambiar el tamaño de la ventana
+// 9. La frase que desarma: pedazos que revolotean y ventanas que se apagan
+// ─────────────────────────────────────────────────────────────
+
+// Cuántos pedazos tiene que haber como mínimo para que la frase haga algo.
+const MIN_PIECES_TO_FLY = 3;
+
+let taps = 0;             // toques efectivos en la frase (los que sí desarman)
+let finalShown = false;   // ya se reemplazó la obra por la imagen final
+let finalLoading = false; // se está preparando la imagen final
+
+// Revoloteo de los pedazos que ya se movieron.
+const FLIGHT_MS = 5000;    // cuánto dura
+const FLIGHT_MIN = 0.10;   // velocidad mínima (píxeles por milisegundo)
+const FLIGHT_MAX = 0.26;   // velocidad máxima
+
+// Deriva suave de algunos pedazos que nunca se movieron.
+const DRIFT_MIN = 0.02;
+const DRIFT_MAX = 0.045;
+const DRIFT_MARGIN = 60;   // cuántos píxeles se pueden alejar de su lugar
+const DRIFT_SHARE = 1 / 3; // qué parte de los quietos se mueve
+
+const flights = new Map(); // pedazo -> cómo se está moviendo
+let flightStart = 0;
+let flightLast = 0;
+let flightFrame = 0;
+
+const dissolveTimers = new Map(); // ventana -> temporizadores de la degradación
+
+function randomBetween(min, max) {
+  return min + Math.random() * (max - min);
+}
+
+// Un pedazo cuenta como "movido" si alguna vez lo arrastraste.
+function pieceWasMoved(piece) {
+  return piece.dataset.moved === 'true';
+}
+
+function stopFlights() {
+  flights.clear();
+
+  if (flightFrame) {
+    cancelAnimationFrame(flightFrame);
+  }
+
+  flightFrame = 0;
+}
+
+function startFlutter(pieces) {
+  stopFlights();
+
+  // Los quietos que van a derivar se eligen de antemano: así es siempre "algunos"
+  // (un tercio) y nunca pasa que la frase no mueva nada por mala suerte.
+  const quietos = pieces.filter((piece) => !pieceWasMoved(piece));
+  const cuantos = quietos.length ? Math.max(1, Math.round(quietos.length * DRIFT_SHARE)) : 0;
+  const sobran = [...quietos];
+  const derivan = new Set();
+
+  for (let i = 0; i < cuantos; i += 1) {
+    const index = Math.floor(Math.random() * sobran.length);
+    derivan.add(sobran.splice(index, 1)[0]);
+  }
+
+  for (const piece of pieces) {
+    const homeLeft = parseFloat(piece.dataset.homeLeft);
+    const homeTop = parseFloat(piece.dataset.homeTop);
+
+    // La posición se guarda con decimales: si se redondeara en cada cuadro, la
+    // deriva (menos de medio píxel por cuadro) se perdería y no se movería nunca.
+    const startLeft = parseFloat(piece.style.left);
+    const startTop = parseFloat(piece.style.top);
+
+    if (pieceWasMoved(piece)) {
+      // Revolotea por toda la pantalla hasta que se termina el tiempo.
+      const angle = Math.random() * Math.PI * 2;
+      const speed = randomBetween(FLIGHT_MIN, FLIGHT_MAX);
+      flights.set(piece, {
+        kind: 'fly',
+        left: startLeft,
+        top: startTop,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        homeLeft,
+        homeTop,
+      });
+    } else if (derivan.has(piece)) {
+      // Se mueve apenas, alrededor de su lugar.
+      const angle = Math.random() * Math.PI * 2;
+      const speed = randomBetween(DRIFT_MIN, DRIFT_MAX);
+      flights.set(piece, {
+        kind: 'drift',
+        left: startLeft,
+        top: startTop,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        homeLeft,
+        homeTop,
+      });
+    }
+  }
+
+  if (flights.size === 0) {
+    return;
+  }
+
+  flightStart = performance.now();
+  flightLast = flightStart;
+  flightFrame = requestAnimationFrame(flyPieces);
+}
+
+function flyPieces(time) {
+  // Si el navegador se traba, no salta de golpe: máximo 50 ms de movimiento.
+  const dt = Math.min(50, time - flightLast);
+  flightLast = time;
+
+  if (time - flightStart >= FLIGHT_MS) {
+    stopFlights();
+    return;
+  }
+
+  for (const [piece, flight] of flights) {
+    // Mientras lo tenés en la mano, manda el mouse: el vuelo se sincroniza con
+    // dónde lo soltás y sigue desde ahí apenas lo soltás.
+    if (dragging && dragging.element === piece) {
+      flight.left = parseFloat(piece.style.left);
+      flight.top = parseFloat(piece.style.top);
+      continue;
+    }
+
+    let left = flight.left + flight.vx * dt;
+    let top = flight.top + flight.vy * dt;
+
+    if (flight.kind === 'fly') {
+      const maxLeft = Math.max(0, window.innerWidth - piece.offsetWidth);
+      const maxTop = Math.max(0, window.innerHeight - piece.offsetHeight);
+
+      // Rebota contra los bordes de la pantalla.
+      if (left < 0) {
+        left = 0;
+        flight.vx = Math.abs(flight.vx);
+      }
+      if (left > maxLeft) {
+        left = maxLeft;
+        flight.vx = -Math.abs(flight.vx);
+      }
+      if (top < 0) {
+        top = 0;
+        flight.vy = Math.abs(flight.vy);
+      }
+      if (top > maxTop) {
+        top = maxTop;
+        flight.vy = -Math.abs(flight.vy);
+      }
+    } else {
+      // Deriva corta: si se aleja demasiado de su lugar, pega la vuelta.
+      if (left < flight.homeLeft - DRIFT_MARGIN || left > flight.homeLeft + DRIFT_MARGIN) {
+        flight.vx = -flight.vx;
+      }
+      if (top < flight.homeTop - DRIFT_MARGIN || top > flight.homeTop + DRIFT_MARGIN) {
+        flight.vy = -flight.vy;
+      }
+    }
+
+    // Píxeles enteros, como al arrastrarlos: así no se reescalan ni tiemblan.
+    // (El decimal se conserva en flight.left/top para no perder velocidad.)
+    flight.left = left;
+    flight.top = top;
+    piece.style.left = `${Math.round(left)}px`;
+    piece.style.top = `${Math.round(top)}px`;
+  }
+
+  flightFrame = requestAnimationFrame(flyPieces);
+}
+
+// Las ventanas abiertas pierden resolución y se achican hasta apagarse.
+function dissolveWindows() {
+  for (const win of windowsEl.querySelectorAll('.window:not([hidden])')) {
+    if (win.classList.contains('window--closing')) {
+      continue;
+    }
+
+    dissolveWindow(win);
+  }
+}
+
+// Escalones de degradación de las ventanas con iframe (páginas web): no se
+// pueden pixelar de verdad, así que pierden definición con desenfoque.
+const DISSOLVE_STEPS = [
+  { blur: 0.8, scale: 0.98, opacity: 1 },
+  { blur: 2, scale: 0.95, opacity: 1 },
+  { blur: 3.5, scale: 0.91, opacity: 0.98 },
+  { blur: 5.5, scale: 0.86, opacity: 0.95 },
+  { blur: 8, scale: 0.79, opacity: 0.9 },
+  { blur: 11, scale: 0.71, opacity: 0.8 },
+  { blur: 15, scale: 0.61, opacity: 0.6 },
+  { blur: 20, scale: 0.5, opacity: 0.35 },
+  { blur: 26, scale: 0.4, opacity: 0 },
+];
+
+// Escalones del resto de las ventanas (texto e imagen): pixelado real, con
+// bloques cada vez más grandes, como las versiones comprimidas de la obra.
+const PIXEL_STEPS = [
+  { radius: 1, scale: 0.98, opacity: 1 },
+  { radius: 2, scale: 0.95, opacity: 1 },
+  { radius: 3, scale: 0.91, opacity: 0.98 },
+  { radius: 4, scale: 0.86, opacity: 0.95 },
+  { radius: 6, scale: 0.79, opacity: 0.9 },
+  { radius: 8, scale: 0.71, opacity: 0.8 },
+  { radius: 12, scale: 0.61, opacity: 0.6 },
+  { radius: 16, scale: 0.5, opacity: 0.35 },
+  { radius: 22, scale: 0.4, opacity: 0 },
+];
+
+const DISSOLVE_STEP_MS = 250; // cada cuánto baja un escalón
+const DISSOLVE_MS = 2400;     // al final se cierra del todo
+
+// El filtro de pixelado es el mismo truco que usan las versiones de la imagen:
+// se muestrea la ventana en una grilla y cada muestra se estira a un bloque.
+let pixelFiltersReady = false;
+
+function ensurePixelFilters() {
+  if (pixelFiltersReady) {
+    return;
+  }
+
+  pixelFiltersReady = true;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('width', '0');
+  svg.setAttribute('height', '0');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.style.position = 'absolute';
+
+  const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+
+  for (const step of PIXEL_STEPS) {
+    const radius = step.radius;
+    const filter = document.createElementNS('http://www.w3.org/2000/svg', 'filter');
+    filter.setAttribute('id', `pixel-${radius}`);
+    filter.setAttribute('x', '0');
+    filter.setAttribute('y', '0');
+    filter.setAttribute('width', '100%');
+    filter.setAttribute('height', '100%');
+    filter.setAttribute('color-interpolation-filters', 'sRGB');
+
+    filter.innerHTML = `
+      <feFlood x="${radius}" y="${radius}" width="2" height="2" result="muestra"/>
+      <feComposite in="muestra" width="${radius * 2}" height="${radius * 2}" result="grilla"/>
+      <feTile in="grilla" result="trama"/>
+      <feComposite in="SourceGraphic" in2="trama" operator="in" result="pixeles"/>
+      <feMorphology in="pixeles" operator="dilate" radius="${radius}"/>
+    `;
+
+    defs.append(filter);
+  }
+
+  svg.append(defs);
+  document.body.append(svg);
+}
+
+// Deja la ventana como estaba, por si se vuelve a abrir.
+function resetWindowEffect(win) {
+  win.classList.remove('window--closing', 'window--closing--blur', 'window--closing--pixel');
+  win.style.filter = '';
+  win.style.transform = '';
+  win.style.opacity = '';
+}
+
+function dissolveWindow(win) {
+  // Las páginas web van adentro de un iframe que el navegador no deja pixelar.
+  const hasFrame = Boolean(win.querySelector('iframe'));
+  const steps = hasFrame ? DISSOLVE_STEPS : PIXEL_STEPS;
+
+  win.classList.add('window--closing');
+
+  if (hasFrame) {
+    win.classList.add('window--closing--blur');
+  } else {
+    ensurePixelFilters();
+    win.classList.add('window--closing--pixel');
+  }
+
+  let index = 0;
+
+  const applyStep = () => {
+    const step = steps[index];
+    win.style.filter = hasFrame
+      ? `blur(${step.blur}px)`
+      : `url(#pixel-${step.radius})`;
+    win.style.transform = `scale(${step.scale})`;
+    win.style.opacity = String(step.opacity);
+  };
+
+  applyStep();
+
+  const stepTimer = setInterval(() => {
+    index += 1;
+
+    if (index < steps.length) {
+      applyStep();
+    }
+  }, DISSOLVE_STEP_MS);
+
+  // Al terminar se cierra del todo y queda lista para volver a abrirse normal.
+  const endTimer = setTimeout(() => {
+    clearInterval(stepTimer);
+    dissolveTimers.delete(win);
+    win.hidden = true;
+    resetWindowEffect(win);
+  }, DISSOLVE_MS);
+
+  dissolveTimers.set(win, { stepTimer, endTimer });
+}
+
+// Si la abrís de nuevo mientras se estaba apagando, se recupera tal cual estaba.
+function cancelDissolve(win) {
+  if (!win.classList.contains('window--closing')) {
+    return;
+  }
+
+  const timers = dissolveTimers.get(win);
+
+  if (timers) {
+    clearInterval(timers.stepTimer);
+    clearTimeout(timers.endTimer);
+    dissolveTimers.delete(win);
+  }
+
+  resetWindowEffect(win);
+}
+
+// ── La imagen final ──────────────────────────────────────────
+
+// Se descarga en segundo plano para que el cambio sea instantáneo: si cargara
+// recién en el último toque, se vería un hueco mientras baja el archivo.
+function preloadFinalImage() {
+  if (!finalImage || finalImage.getAttribute('src')) {
+    return;
+  }
+
+  finalImage.src = CONFIG.finalSrc;
+
+  loadImage(finalImage).catch(() => {
+    // Si el archivo todavía no está, la obra sigue funcionando igual: se
+    // vuelve a intentar en el próximo toque.
+    finalImage.removeAttribute('src');
+    console.warn('[obra] falta la imagen final:', CONFIG.finalSrc);
+  });
+}
+
+// Deja la obra terminada: la imagen nueva ocupa el lugar de la principal y de
+// los tres íconos, y solo quedan los pedazos que la persona movió.
+function finishArtwork() {
+  if (!stage || !finalEl) {
+    return;
+  }
+
+  stopFlights(); // los pedazos quedan quietos donde están
+
+  if (dragging) {
+    dragging = null;
+  }
+
+  for (const piece of [...piecesEl.querySelectorAll('.piece')]) {
+    if (!pieceWasMoved(piece)) {
+      piece.remove(); // los que nunca se movieron se van con la imagen vieja
+    }
+  }
+
+  // Los huecos ya no tienen sentido: la imagen nueva está entera.
+  holes.length = 0;
+  layoutReveal();
+
+  stage.hidden = true;
+  finalEl.hidden = false;
+  finalShown = true;
+
+  // La frase sigue roja y subrayada, pero ya no se puede tocar.
+  if (introAction) {
+    introAction.classList.add('intro-accion--quieta');
+    introAction.removeAttribute('role');
+    introAction.removeAttribute('tabindex');
+  }
+}
+
+// Muestra la imagen final. Devuelve true si se pudo (false si el archivo
+// todavía no está) y null si ya se está mostrando o cargando.
+async function showFinalImage() {
+  if (finalShown || finalLoading || !finalEl || !finalImage) {
+    return null;
+  }
+
+  finalLoading = true;
+
+  let ready = finalImage.naturalWidth > 0; // ya está descargada
+
+  if (!ready) {
+    finalImage.src = CONFIG.finalSrc;
+
+    try {
+      await loadImage(finalImage);
+      ready = true;
+    } catch {
+      ready = false;
+    }
+  }
+
+  finalLoading = false;
+
+  if (!ready) {
+    finalImage.removeAttribute('src');
+    console.warn('[obra] no se pudo mostrar la imagen final:', CONFIG.finalSrc);
+    return false;
+  }
+
+  finishArtwork();
+  return true;
+}
+
+// El gesto: si todavía no hay pedazos suficientes, no pasa nada.
+function desarmar() {
+  const pieces = [...piecesEl.querySelectorAll('.piece')];
+
+  if (pieces.length < MIN_PIECES_TO_FLY) {
+    return;
+  }
+
+  // Ya está la imagen final: la frase sigue roja, pero no hace nada.
+  if (finalShown) {
+    return;
+  }
+
+  // Solo cuentan los toques que de verdad desarman la obra.
+  taps += 1;
+
+  // El último toque reemplaza la obra en el acto: los pedazos se quedan
+  // quietos donde la persona los dejó, así que no se dispara el revoloteo.
+  if (taps >= CONFIG.finalTaps) {
+    dissolveWindows();
+    void showFinalImage().then((mostrada) => {
+      // Si todavía falta el archivo, el toque no se pierde: corre el gesto.
+      if (mostrada === false) {
+        startFlutter(pieces);
+      }
+    });
+    return;
+  }
+
+  startFlutter(pieces);
+  dissolveWindows();
+}
+
+const introAction = document.querySelector('[data-desarmar]');
+
+if (introAction) {
+  introAction.addEventListener('click', desarmar);
+  introAction.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      desarmar();
+    }
+  });
+}
+
+// ─────────────────────────────────────────────────────────────
+// 10. Arranque y regeneración al cambiar el tamaño de la ventana
 // ─────────────────────────────────────────────────────────────
 
 let engine = null;
@@ -955,7 +1552,7 @@ function sizeChanged(rect) {
 }
 
 async function regenerate() {
-  if (!engine || generating) {
+  if (!engine || generating || finalShown) {
     return;
   }
 
@@ -1032,6 +1629,8 @@ async function boot() {
   window.addEventListener('resize', scheduleRegeneration);
 
   layoutReveal(); // todavía no hay huecos: lo de atrás queda tapado
+  loadRevealImages(); // recién ahora, para no espoilear la sorpresa
+  preloadFinalImage(); // y la imagen del final, para que el cambio sea instantáneo
   showLoading(false);
 }
 

@@ -1,0 +1,60 @@
+/* Página "Perder el rostro": negro absoluto y un rostro que llena la pantalla. */
+
+:root {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: #000;
+}
+
+/* Nada de barras de desplazamiento: la imagen ocupa todo. */
+html,
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* Las originales son chiquitas (20 a 100 px), así que al estirarlas se ven en
+   bloques grandes. contain deja la imagen entera: las franjas negras que sobran
+   quedan a la vista. */
+.rostro {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+  /* De vez en cuando el JS la achica; sigue centrada y entera. */
+  transform: scale(var(--escala, 1));
+  transform-origin: center;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
+}
+
+/* Solo aparece si no hay JavaScript. */
+.aviso {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 2rem;
+  color: #8a857c;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  text-align: center;
+}
