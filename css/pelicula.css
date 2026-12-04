@@ -1,0 +1,114 @@
+/* Página "película": una caja de DVD en 3D sobre fondo negro.
+   La escena la arma js/pelicula.js con Three.js. */
+
+:root {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #000;
+  color: #f2efe9;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Contenedor del canvas. Todo el fondo es la zona de arrastre. */
+.escena3d {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.escena3d--arrastrando {
+  cursor: grabbing;
+}
+
+.escena3d canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+
+.escena3d--listo canvas {
+  opacity: 1;
+}
+
+/* Capa de texto que aparece detrás de la caja al hacer clic en el disco.
+   El fondo sigue siendo negro: la capa no cambia el color, solo muestra el
+   texto. El texto ocupa todo el ancho, sin márgenes, y sube como los créditos
+   de una película. */
+.texto-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: #000;
+  color: #f2efe9;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 650ms ease,
+    visibility 0s linear 650ms;
+}
+
+.texto-fondo--visible {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 650ms ease;
+}
+
+.texto-fondo__interior {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  will-change: transform;
+}
+
+.texto-fondo p {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: clamp(1rem, 0.5rem + 1.2vw, 1.95rem);
+  font-weight: 400;
+  line-height: 1.55;
+  text-align: justify;
+  text-justify: inter-word;
+  overflow-wrap: break-word;
+}
+
+/* Solo aparece si no hay JavaScript o si el navegador no puede iniciar WebGL. */
+.aviso,
+.error {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 2rem;
+  color: #8a857c;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  text-align: center;
+}

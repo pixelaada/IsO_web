@@ -6,14 +6,37 @@
   <title>Perder el rostro</title>
   <meta name="theme-color" content="#000000">
   <link rel="icon" href="imagenes/icono.png">
+  <link rel="stylesheet" href="css/aviso-pc.css">
+  <script src="js/aviso-pc.js"></script>
   <link rel="stylesheet" href="css/perderelrostro.css">
   <script defer src="js/perderelrostro.js"></script>
 </head>
 
 <body>
-  <!-- Un solo rostro que llena la pantalla. El JS le cambia la imagen cada
-       1,5 s por otra al azar de imagenes/rostrosLow (1.jpg a 100.jpg). -->
-  <img class="rostro" id="rostro" alt="">
+  <!-- Primera pantalla: el rostro y la banda de texto. -->
+  <section class="escena">
+    <!-- Un solo rostro que llena la pantalla. El JS le cambia la imagen cada
+         1,5 s por otra al azar de imagenes/rostrosLow (1.jpg a 100.jpg). -->
+    <img class="rostro" id="rostro" alt="">
+
+    <!-- Banda negra a la altura de los ojos con un texto que corre sin parar.
+         El texto va duplicado: cuando la primera copia termina de salir, la
+         segunda ya está en su lugar y el bucle no se corta. -->
+    <div class="banda">
+      <div class="banda-pista">
+        <span class="banda-texto">“<a class="banda-enlace" href="https://www.facebook.com/Teresitabrillito65" target="_blank" rel="noopener noreferrer">la Srta. X</a> afirma que ya no tiene ni cerebro ni nervios ni pecho ni estómago ni tripas, <button class="banda-revelar" type="button">ya no le queda más que la piel</button> y los huesos del cuerpo desorganizado”, esas son sus propias expresiones;</span>
+        <span class="banda-texto" aria-hidden="true">“<a class="banda-enlace" href="https://www.facebook.com/Teresitabrillito65" target="_blank" rel="noopener noreferrer" tabindex="-1">la Srta. X</a> afirma que ya no tiene ni cerebro ni nervios ni pecho ni estómago ni tripas, <button class="banda-revelar" type="button" tabindex="-1">ya no le queda más que la piel</button> y los huesos del cuerpo desorganizado”, esas son sus propias expresiones;</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Texto que aparece debajo de la imagen al hacer clic en la frase de la
+       banda. -->
+  <section class="revelado" id="revelado" hidden>
+    <div class="revelado__interior">
+      <p>Hoy por hoy parece lógico afirmar que el tipo de imagen imperante en los medios de comunicación, son imágenes de alta resolución. Desde las imágenes que circulan por los medios tradicionales como la televisión o la prensa gráfica, hasta redes sociales y foros de internet. En todos lados, el HD es la norma. La baja resolución y las imágenes comprimidas quedan, en su mayoría, relegadas a un uso estético o memético con fines nostálgicos. La baja resolución es convertida en un efecto, una capa de ajustes, que como tantas otras, se encuentra disponible para aplicarse a cualquier imagen. <a class="revelado__enlace" href="pelicula.html">A esta altura podríamos hablar de una pérdida de aura de la baja resolución.</a></p>
+    </div>
+  </section>
 
   <noscript>
     <p class="aviso">Esta página necesita JavaScript para mostrar los rostros.</p>

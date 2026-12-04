@@ -1,0 +1,80 @@
+/* Ventana de aviso para celulares y tablets.
+   La arma js/aviso-pc.js, así que solo existe cuando el dispositivo es táctil
+   y la pantalla es chica. Las tres webs de escritorio la comparten. */
+
+html.aviso-pc-activo,
+html.aviso-pc-activo body {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+.aviso-pc {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  /* Oscurece la web de atrás: se intuye, pero no se puede usar. */
+  background: rgba(0, 0, 0, 0.84);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #e8e4dc;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* La misma idea de ventana que usan los archivos de inicio.html. */
+.aviso-pc__ventana {
+  width: min(24rem, 100%);
+  background: rgba(30, 30, 32, 0.96);
+  border: 1px solid rgba(232, 228, 220, 0.18);
+  border-radius: 8px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+}
+
+.aviso-pc__barra {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 0.8rem;
+  background: rgba(58, 58, 62, 0.9);
+  border-bottom: 1px solid rgba(232, 228, 220, 0.1);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.aviso-pc__cuerpo {
+  display: grid;
+  gap: 1.1rem;
+  padding: 1.25rem;
+}
+
+.aviso-pc__texto {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.aviso-pc__ok {
+  justify-self: start;
+  padding: 0.5rem 1.4rem;
+  background: transparent;
+  border: 1px solid rgba(232, 228, 220, 0.45);
+  border-radius: 4px;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+
+.aviso-pc__ok:hover,
+.aviso-pc__ok:focus-visible {
+  background: #e8e4dc;
+  border-color: #e8e4dc;
+  color: #111;
+  outline: none;
+}

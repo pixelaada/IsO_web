@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>película</title>
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="imagenes/icono.png">
+  <link rel="stylesheet" href="css/aviso-pc.css">
+  <script src="js/aviso-pc.js"></script>
+  <link rel="stylesheet" href="css/pelicula.css">
+  <script defer src="js/vendor/three.min.js"></script>
+  <script defer src="js/pelicula.js"></script>
+</head>
+
+<body>
+  <!-- Texto que aparece detrás de la caja al hacer clic en el disco. -->
+  <div class="texto-fondo" id="texto-fondo" aria-hidden="true">
+    <div class="texto-fondo__interior">
+      <p id="texto-fondo-parrafo"></p>
+    </div>
+  </div>
+
+  <!-- Escena 3D: caja de DVD. La arma js/pelicula.js. -->
+  <div class="escena3d" id="escena3d"></div>
+
+  <!-- Texto que va impreso en la cara interna de la tapa. Se puede cambiar
+       acá sin tocar el JavaScript. -->
+  <script type="text/plain" id="texto-interior">
+Hubo un tiempo en el que no todos podían acceder a imágenes de alta resolución: las películas que se podían descargar ilegalmente en internet carecían de resolución para poder entrar en servidores precarios y que a la vez puedan ser vistas por personas con conexiones a internet de baja velocidad. Hoy nuestra relación con las representaciones que vemos en internet es diferente: mejores conexiones a internet, servidores torrent con películas en 4K, inteligencias artificiales pudiendo sintetizar detalladamente imágenes que ya no se diferencian de las reales.
+  </script>
+
+  <noscript>
+    <p class="aviso">Esta página necesita JavaScript para mostrar la caja de DVD.</p>
+  </noscript>
+</body>
+</html>

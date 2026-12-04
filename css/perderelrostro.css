@@ -10,25 +10,33 @@
   box-sizing: border-box;
 }
 
-html,
-body {
-  height: 100%;
-  margin: 0;
+html {
+  min-height: 100%;
   background: #000;
 }
 
-/* Nada de barras de desplazamiento: la imagen ocupa todo. */
-html,
 body {
+  min-height: 100svh;
+  margin: 0;
+  background: #000;
+  overflow-x: hidden;
+  overscroll-behavior-y: none;
+}
+
+/* Primera pantalla: el rostro y la banda ocupan todo el alto visible. Cuando
+   se revela el texto de abajo, la página crece y aparece el scroll. */
+.escena {
+  position: relative;
+  height: 100svh;
   overflow: hidden;
-  overscroll-behavior: none;
+  background: #000;
 }
 
 /* Las originales son chiquitas (20 a 100 px), así que al estirarlas se ven en
    bloques grandes. contain deja la imagen entera: las franjas negras que sobran
    quedan a la vista. */
 .rostro {
-  position: fixed;
+  position: absolute;
   inset: 0;
   display: block;
   width: 100%;
@@ -58,3 +66,138 @@ body {
   font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   text-align: center;
 }
+
+/* ── Banda del texto ─────────────────────────────────────────────
+   Franja negra a la altura de los ojos. Tapa parte del rostro: es a
+   propósito. El texto corre de derecha a izquierda en bucle continuo. */
+
+.banda {
+  position: absolute;
+  /* 42% del alto: más o menos donde quedan los ojos en un retrato. */
+  top: 42%;
+  left: 0;
+  width: 100%;
+  height: clamp(3.5rem, 13vh, 9rem);
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: #000;
+  z-index: 2;
+  pointer-events: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* La pista mide lo que miden los dos textos juntos y se desplaza media
+   pista: en ese punto la segunda copia ocupa el lugar de la primera y el
+   reinicio no se nota. No se detiene al pasar el mouse. */
+.banda-pista {
+  display: flex;
+  width: max-content;
+  animation: banda-correr 45s linear infinite;
+  will-change: transform;
+}
+
+.banda-texto {
+  display: block;
+  padding-right: 3rem;
+  white-space: nowrap;
+  color: #f2efe9;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: clamp(1rem, 3.2vh, 1.75rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+/* "la Srta. X" lleva al Facebook de Teresa. */
+.banda-enlace {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+  cursor: pointer;
+}
+
+/* "ya no le queda más que la piel" revela el texto de abajo. */
+.banda-revelar {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  line-height: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+  cursor: pointer;
+}
+
+.banda-enlace:hover,
+.banda-enlace:focus-visible,
+.banda-revelar:hover,
+.banda-revelar:focus-visible {
+  color: #ff2f2f;
+  outline: none;
+}
+
+/* Texto que aparece debajo de la imagen. Arranca oculto (hidden) y el JS lo
+   muestra al hacer clic en la frase de la banda. */
+.revelado {
+  position: relative;
+  z-index: 1;
+  padding: clamp(3rem, 10vh, 8rem) clamp(1.25rem, 5vw, 3rem) 30vh;
+  background: #000;
+  color: #f2efe9;
+  opacity: 0;
+  transform: translateY(1rem);
+  transition: opacity 600ms ease, transform 600ms ease;
+}
+
+.revelado--visible {
+  opacity: 1;
+  transform: none;
+}
+
+.revelado__interior {
+  max-width: 42rem;
+  margin: 0 auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: clamp(0.95rem, 0.8rem + 0.5vw, 1.15rem);
+  line-height: 1.9;
+  letter-spacing: 0.02em;
+}
+
+.revelado p {
+  margin: 0 0 1.6em;
+}
+
+/* Última oración del texto revelado: lleva a "película". */
+.revelado__enlace {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.revelado__enlace:hover,
+.revelado__enlace:focus-visible {
+  color: #ff2f2f;
+  outline: none;
+}
+
+@keyframes banda-correr {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+

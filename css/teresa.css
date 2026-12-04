@@ -1,0 +1,270 @@
+/* Página "Conocé a Teresa": mosaico de fotos como fondo y texto encima.
+   La página entera hace scroll, así que el mosaico se mueve con el texto. */
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  height: 100%;
+  background: #000;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.35) #000;
+}
+
+html::-webkit-scrollbar {
+  width: 10px;
+}
+
+html::-webkit-scrollbar-track {
+  background: #000;
+}
+
+html::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.35);
+  border-radius: 5px;
+}
+
+body {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+  background: #000;
+  overflow-x: hidden;
+  overscroll-behavior-y: none;
+}
+
+/* Capa de fondo que queda a la vista cuando las fotos se apartan. Arranca
+   oculta; al terminar la lectura pasa a fluir con la página. */
+.detras {
+  display: none;
+  position: relative;
+  z-index: 0;
+  pointer-events: auto;
+}
+
+.detras--visible {
+  display: block;
+}
+
+/* Imagen de Teresa, centrada, con el link a Facebook. */
+.detras__imagen {
+  display: block;
+  width: min(90vw, 40rem);
+  margin: 0 auto;
+  padding-top: clamp(1rem, 4vh, 4rem);
+  cursor: pointer;
+}
+
+.detras__imagen img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.detras__imagen:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+/* Texto largo reproducido debajo de la imagen. */
+.detras__texto {
+  width: min(90vw, 40rem);
+  margin: 0 auto;
+  padding: 2rem 0 30vh;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: clamp(0.95rem, 0.6rem + 0.75vw, 1.25rem);
+  line-height: 1.85;
+  color: #fff;
+  text-wrap: pretty;
+}
+
+.detras__texto p {
+  margin: 0 0 1.8em;
+}
+
+/* Cada palabra del texto reproducido se mezcla de a poco con las demás. El
+   cambio se marca con un parpadeo suave. */
+.detras__palabra {
+  transition: opacity 400ms ease;
+}
+
+.detras__palabra--cambiando {
+  opacity: 0.2;
+}
+
+/* Frase del texto reproducido que lleva a la página "película". */
+.detras__enlace {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.detras__enlace:hover,
+.detras__enlace:focus-visible {
+  color: #ff2f2f;
+  outline: none;
+}
+
+/* Mosaico que cubre toda la página. Lo arma js/teresa.js: acá solo se define
+   cómo se ve cada celda. */
+.mosaico {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+
+.mosaico--visible {
+  opacity: 1;
+}
+
+/* Celda vertical 9:16: el alto lo calcula el JS según el ancho de pantalla. */
+.mosaico__celda {
+  position: relative;
+  overflow: hidden;
+  background: #050505;
+}
+
+/* Cada capa tiene su foto de fondo recortada para llenar la celda. */
+.mosaico__foto {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  transition: opacity 500ms ease;
+}
+
+/* El contenido de la página va por encima del fondo. */
+.teresa {
+  position: relative;
+  z-index: 2;
+}
+
+/* El scroll es el de la página: el mosaico también sube con el texto. */
+.texto__interior {
+  max-width: 120rem;
+  margin: 0 auto;
+  padding: clamp(1rem, 3vh, 2.5rem) clamp(0.75rem, 2vw, 2rem) 30vh;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: clamp(0.95rem, 0.6rem + 0.75vw, 1.25rem);
+  line-height: 1.85;
+  color: #fff;
+  cursor: default;
+  user-select: none;
+  -webkit-user-select: none;
+  text-wrap: pretty;
+}
+
+.texto p {
+  margin: 0 0 1.8em;
+}
+
+/* Cada palabra tiene su rectángulo negro y la letra blanca, pero arranca con
+   opacidad 0. El JS la enciende (y atenúa las de alrededor) al pasar el mouse. */
+.palabra {
+  padding: 0.04em 0.12em;
+  border-radius: 0.1em;
+  color: #fff;
+  background-color: #000;
+  opacity: 0;
+  transition: opacity 200ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Palabras de la lista de Leonor: se subrayan cuando se encienden y abren una
+   imagen al azar en una pestaña nueva. */
+.palabra--enlace {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.palabra--enlace:focus-visible {
+  opacity: 1 !important;
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Última oración: cuando el mouse la toca se enciende entera en rojo y
+   subrayada. Al hacer clic se apaga el texto y el mosaico queda arrastrable. */
+.palabra--final {
+  color: #ff2f2f;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.oracion-final {
+  cursor: pointer;
+}
+
+.oracion-final:focus-visible {
+  outline: 2px solid #ff2f2f;
+  outline-offset: 2px;
+}
+
+.oracion-final:focus-visible .palabra--final {
+  opacity: 1 !important;
+}
+
+/* Tres destellos y el texto queda oculto. Se usa visibility (no display) para
+   que la página conserve su alto y el mosaico siga ocupando todo el scroll. */
+@keyframes apagarTexto {
+  0% { opacity: 1; }
+  15% { opacity: 0; }
+  30% { opacity: 1; }
+  45% { opacity: 0; }
+  60% { opacity: 1; }
+  75% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+.texto--apagando {
+  animation: apagarTexto 1000ms ease-in-out forwards;
+  pointer-events: none;
+}
+
+.texto--apagado {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Al terminar, el texto deja de ocupar alto: la página pasa a medir lo que
+   mide la capa de atrás (imagen + texto reproducido). */
+.texto--oculto {
+  display: none;
+}
+
+/* Con el texto apagado, los eventos llegan al mosaico. */
+.teresa--apagada {
+  pointer-events: none;
+}
+
+/* Mosaico congelado: cada foto se arrastra libremente y deja ver la capa de
+   atrás. El contenedor no intercepta: solo las celdas, así los huecos dejan
+   pasar el clic al link de la imagen. */
+.mosaico--arrastrable {
+  pointer-events: none;
+}
+
+.mosaico--arrastrable .mosaico__celda {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+
+.mosaico__celda--arrastrando {
+  cursor: grabbing;
+  will-change: transform;
+}

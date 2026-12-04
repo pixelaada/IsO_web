@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>IsO</title>
   <link rel="icon" href="imagenes/icono.png">
+  <link rel="stylesheet" href="css/aviso-pc.css">
+  <script src="js/aviso-pc.js"></script>
   <link rel="stylesheet" href="css/inicioStyle.css">
   <script defer src="js/iniciojs.js"></script>
 </head>
@@ -27,7 +29,7 @@
       aria-label="Obra interactiva: la imagen pierde resolución al mover el cursor o arrastrar el dedo."
     >
       <div class="layers" id="layers" aria-hidden="true">
-        <img class="layer layer--base" src="imagenes/inicioMain.JPG" fetchpriority="high">
+        <img class="layer layer--base" data-src="imagenes/inicioMain.JPG" fetchpriority="high">
       </div>
 
       <!-- Lo que hay detrás de la imagen: aparece cuando se arrancan pedazos.
@@ -55,9 +57,36 @@
 
     <!-- Imagen final: reemplaza a la principal y a los tres íconos después de
          varios toques en la frase (ver showFinalImage en la sección 9 del JS).
-         Se descarga en segundo plano, por eso arranca con data-src. -->
+         Las flechas recorren la galería de fotos; en la última, el enlace de
+         abajo pasa a ser "Conocé a Teresa". -->
     <figure class="final" id="final" hidden>
-      <img class="final__image" id="final-image" data-src="imagenes/teresaInicio.png" alt="">
+      <div class="final__visor">
+        <button
+          class="final__flecha final__flecha--izq final__flecha--oculta"
+          id="final-anterior"
+          type="button"
+          aria-label="Foto anterior"
+          disabled
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <img class="final__image" id="final-image" data-src="imagenes/teresaInicio.png" alt="">
+
+        <button
+          class="final__flecha final__flecha--der"
+          id="final-siguiente"
+          type="button"
+          aria-label="Foto siguiente"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+
       <figcaption class="final__caption">
         <a class="final__link" href="perderelrostro.html">Perder el rostro</a>
       </figcaption>
@@ -111,40 +140,41 @@
 
     <section class="window" data-window="pobre" role="dialog" aria-label="imagen_pobre.txt" hidden>
       <header class="window__bar">
-        <span class="window__title">imagen_pobre.txt</span>
+        <a class="window__title window__title--link" href="docs/imagenpobre.pdf" target="_blank" rel="noopener noreferrer">imagen_pobre.txt</a>
         <button class="window__close" type="button" aria-label="Cerrar imagen_pobre.txt">×</button>
       </header>
       <div class="window__body">
-        <p>
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit. Aenean commodo ligula eget dolor.
-          Aenean massa. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur
-          ridiculus mus. Donec quam felis, ultricies nec, pellentesque eu, pretium quis, sem.
-        </p>
-        <p>
-          Nulla consequat massa quis enim. Donec pede justo, fringilla vel, aliquet nec, vulputate
-          eget, arcu. In enim justo, rhoncus ut, imperdiet a, venenatis vitae, justo. Nullam dictum
-          felis eu pede mollis pretium. Integer tincidunt. Cras dapibus.
-        </p>
-        <p>
-          Vivamus elementum semper nisi. Aenean vulputate eleifend tellus. Aenean leo ligula,
-          porttitor eu, consequat vitae, eleifend ac, enim. Aliquam lorem ante, dapibus in, viverra
-          quis, feugiat a, tellus. Phasellus viverra nulla ut metus varius laoreet.
-        </p>
-        <p>
-          Quisque rutrum. Aenean imperdiet. Etiam ultricies nisi vel augue. Curabitur ullamcorper
-          ultricies nisi. Nam eget dui. Etiam rhoncus. Maecenas tempus, tellus eget condimentum
-          rhoncus, sem quam semper libero, sit amet adipiscing sem neque sed ipsum.
-        </p>
-        <p>
-          Nam quam nunc, blandit vel, luctus pulvinar, hendrerit id, lorem. Maecenas nec odio et ante
-          tincidunt tempus. Donec vitae sapien ut libero venenatis faucibus. Nullam quis ante. Etiam
-          sit amet orci eget eros faucibus tincidunt. Duis leo. Sed fringilla mauris sit amet nibh.
-        </p>
-        <p>
-          Donec sodales sagittis magna. Sed consequat, leo eget bibendum sodales, augue velit cursus
-          nunc, quis gravida magna mi a libero. Fusce vulputate eleifend sapien. Vestibulum purus
-          quam, scelerisque ut, mollis sed, nonummy id, metus. Nullam accumsan lorem in dui.
-        </p>
+        <h3>Naturaleza y definición de la imagen pobre:</h3>
+        <ul>
+          <li>Es una copia en movimiento de calidad y resolución subestándar que se deteriora al acelerarse.</li>
+          <li>Funciona como una idea visual errante en distribución gratuita que ha sido comprimida, copiada, remezclada y compartida digitalmente.</li>
+          <li>Transforma la calidad en accesibilidad y el valor de exhibición en valor de culto, priorizando la difusión por encima de su sustancia material.</li>
+        </ul>
+
+        <h3>Jerarquías y el fetiche de la resolución:</h3>
+        <ul>
+          <li>Existe una sociedad de clases de las imágenes donde los formatos de alta resolución (como el cine analógico de 35 mm) actúan como tiendas insignia (flagship stores) de productos de lujo.</li>
+          <li>El culto a la resolución y al estándar de calidad se ha fetichizado, equiparando su falta con la castración del autor y marginando las producciones no comerciales.</li>
+        </ul>
+
+        <h3>Resurrección y economía digital:</h3>
+        <ul>
+          <li>Las políticas neoliberales, la comercialización del cine y la privatización de archivos estatales aislaron al cine experimental y ensayo.</li>
+          <li>Gracias al streaming, las redes P2P y plataformas como YouTube o UbuWeb, muchas obras marginales o clásicos olvidados han resucitado de manera involuntaria convertidos en imágenes pobres.</li>
+        </ul>
+
+        <h3>Conexión con el “Cine Imperfecto”:</h3>
+        <ul>
+          <li>La economía de la imagen pobre se relaciona con los postulados del manifiesto “Por un cine imperfecto” de Julio García Espinosa y el Tercer Cine, al desestimar las distinciones elitistas entre autor y público y fundir el arte con la vida.</li>
+          <li>No obstante, es un espacio ambivalente: funciona tanto como una plataforma para nuevos intereses comunes y arte experimental, como un campo de batalla comercial plagado de spam, piratería descontrolada y mercantilización.</li>
+        </ul>
+
+        <h3>Valor político y transitorio:</h3>
+        <ul>
+          <li>El valor de la imagen pobre ya no radica en la permanencia de un “original”, sino en su transitoriedad, velocidad, intensidad y capacidad de difusión.</li>
+          <li>Al circular globalmente, crea redes anónimas, alianzas y nuevos públicos, conectando a comunidades dispersas y revitalizando las históricas “relaciones visuales” propuestas por Dziga Vertov.</li>
+          <li>En definitiva, la imagen pobre abandona la búsqueda del original para reflejar sus propias condiciones reales de existencia y circulación en la era digital.</li>
+        </ul>
       </div>
     </section>
 

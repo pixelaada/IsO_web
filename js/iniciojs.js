@@ -24,7 +24,16 @@ const CONFIG = {
   degradePerPx: 1 / 3200, // cuánto suma cada píxel que recorre el puntero (1 = cruzar la pantalla)
   holdPerSecond: 0.035,   // cuánto suma por segundo si el puntero se queda quieto encima
   tearFrom: 0.6,          // desgaste (0 a 1) a partir del cual se pueden arrancar pedazos
-  finalSrc: 'imagenes/teresaInicio.png', // imagen que reemplaza la obra al final
+  // Fotos de la galería final. La primera cierra la obra; la última cambia el
+  // enlace de abajo por "Conocé a Teresa".
+  finalGallery: [
+    { src: 'imagenes/teresaInicio.png', texto: 'Perder el rostro', href: 'perderelrostro.html' },
+    { src: 'imagenes/Teresa/tere1.jpg', texto: 'Perder el rostro', href: 'perderelrostro.html' },
+    { src: 'imagenes/Teresa/tere2.jpg', texto: 'Perder el rostro', href: 'perderelrostro.html' },
+    { src: 'imagenes/Teresa/tere3.jpg', texto: 'Perder el rostro', href: 'perderelrostro.html' },
+    { src: 'imagenes/Teresa/tere4.jpg', texto: 'Perder el rostro', href: 'perderelrostro.html' },
+    { src: 'imagenes/Teresa/tere5.jpg', texto: 'Conocé a Teresa', href: 'teresa.html' },
+  ],
   finalTaps: 4,           // toques efectivos en la frase que hacen falta para el cambio
 };
 
@@ -43,6 +52,9 @@ const piecesEl = document.querySelector('#pieces');
 const windowsEl = document.querySelector('#windows');
 const finalEl = document.querySelector('#final');
 const finalImage = document.querySelector('#final-image');
+const finalPrev = document.querySelector('#final-anterior');
+const finalNext = document.querySelector('#final-siguiente');
+const finalLink = finalEl ? finalEl.querySelector('.final__link') : null;
 const debug = new URLSearchParams(location.search).has('debug');
 
 // ─────────────────────────────────────────────────────────────
@@ -821,7 +833,7 @@ windowsEl.addEventListener('click', (event) => {
 windowsEl.addEventListener('pointerdown', (event) => {
   const bar = event.target.closest('.window__bar');
 
-  if (!bar || event.button > 0 || event.target.closest('.window__close')) {
+  if (!bar || event.button > 0 || event.target.closest('.window__close, .window__title--link')) {
     return;
   }
 
@@ -1356,6 +1368,66 @@ function cancelDissolve(win) {
 
 // ── La imagen final ──────────────────────────────────────────
 
+// Foto que se está viendo dentro de la galería (0 = teresaInicio).
+let fotoActual = 0;
+
+// Se guardan las Image para que el navegador no las descarte.
+const galeriaPrecargada = [];
+
+// Baja todas las fotos de la galería en segundo plano: así las flechas
+// responden al instante y no se ve un salto en blanco.
+function precargarGaleria() {
+  if (galeriaPrecargada.length) {
+    return;
+  }
+
+  for (const foto of CONFIG.finalGallery) {
+    const imagen = new Image();
+    imagen.src = foto.src;
+    galeriaPrecargada.push(imagen);
+  }
+}
+
+// Muestra una foto de la galería y ajusta el enlace de abajo.
+function mostrarFoto(indice) {
+  if (!finalImage || !finalLink) {
+    return;
+  }
+
+  const total = CONFIG.finalGallery.length;
+  fotoActual = Math.min(total - 1, Math.max(0, indice));
+  const foto = CONFIG.finalGallery[fotoActual];
+
+  finalImage.src = foto.src;
+  finalLink.href = foto.href;
+  finalLink.textContent = foto.texto;
+
+  const enLaPrimera = fotoActual === 0;
+  const enLaUltima = fotoActual === total - 1;
+
+  // La flecha que no corresponde queda en su lugar pero invisible: así la foto
+  // no se corre al pasar de una a otra.
+  if (finalPrev) {
+    finalPrev.classList.toggle('final__flecha--oculta', enLaPrimera);
+    finalPrev.disabled = enLaPrimera;
+    finalPrev.setAttribute('aria-hidden', String(enLaPrimera));
+  }
+
+  if (finalNext) {
+    finalNext.classList.toggle('final__flecha--oculta', enLaUltima);
+    finalNext.disabled = enLaUltima;
+    finalNext.setAttribute('aria-hidden', String(enLaUltima));
+  }
+}
+
+if (finalPrev) {
+  finalPrev.addEventListener('click', () => mostrarFoto(fotoActual - 1));
+}
+
+if (finalNext) {
+  finalNext.addEventListener('click', () => mostrarFoto(fotoActual + 1));
+}
+
 // Se descarga en segundo plano para que el cambio sea instantáneo: si cargara
 // recién en el último toque, se vería un hueco mientras baja el archivo.
 function preloadFinalImage() {
@@ -1363,13 +1435,13 @@ function preloadFinalImage() {
     return;
   }
 
-  finalImage.src = CONFIG.finalSrc;
+  finalImage.src = CONFIG.finalGallery[0].src;
 
   loadImage(finalImage).catch(() => {
     // Si el archivo todavía no está, la obra sigue funcionando igual: se
     // vuelve a intentar en el próximo toque.
     finalImage.removeAttribute('src');
-    console.warn('[obra] falta la imagen final:', CONFIG.finalSrc);
+    console.warn('[obra] falta la imagen final:', CONFIG.finalGallery[0].src);
   });
 }
 
@@ -1400,6 +1472,9 @@ function finishArtwork() {
   finalEl.hidden = false;
   finalShown = true;
 
+  precargarGaleria();
+  mostrarFoto(0);
+
   // La frase sigue roja y subrayada, pero ya no se puede tocar.
   if (introAction) {
     introAction.classList.add('intro-accion--quieta');
@@ -1420,7 +1495,7 @@ async function showFinalImage() {
   let ready = finalImage.naturalWidth > 0; // ya está descargada
 
   if (!ready) {
-    finalImage.src = CONFIG.finalSrc;
+    finalImage.src = CONFIG.finalGallery[0].src;
 
     try {
       await loadImage(finalImage);
@@ -1434,7 +1509,7 @@ async function showFinalImage() {
 
   if (!ready) {
     finalImage.removeAttribute('src');
-    console.warn('[obra] no se pudo mostrar la imagen final:', CONFIG.finalSrc);
+    console.warn('[obra] no se pudo mostrar la imagen final:', CONFIG.finalGallery[0].src);
     return false;
   }
 
@@ -1603,8 +1678,20 @@ function scheduleRegeneration() {
 }
 
 async function boot() {
+  // En celular aviso-pc.js tapa la página: no generamos las 16 versiones de la
+  // imagen ni descargamos lo que está detrás (todo va con data-src).
+  if (window.esDispositivoMovil === true) {
+    return;
+  }
+
   if (!stage || !layersEl || !baseImg) {
     throw new Error('Falta la estructura del escenario.');
+  }
+
+  // La imagen principal se pide recién acá (en el HTML está como data-src),
+  // así en celular no se descarga.
+  if (!baseImg.getAttribute('src')) {
+    baseImg.src = baseImg.dataset.src;
   }
 
   showLoading(true);

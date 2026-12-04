@@ -59,8 +59,11 @@ function empezarDibujo() {
     requestAnimationFrame(renderFrame);
 }
 
+// En celular la web no se usa: aviso-pc.js la tapa con una ventana. No
+// cargamos el video (preload="none") ni arrancamos el bucle de dibujo.
+const enMovil = window.esDispositivoMovil === true;
+
 // Se intenta arrancar ya mismo, y también cuando el video avisa que puede verse.
-empezarDibujo();
 video.addEventListener('loadedmetadata', resizeCanvas);
 video.addEventListener('loadeddata', empezarDibujo);
 video.addEventListener('play', empezarDibujo);
@@ -68,9 +71,13 @@ video.addEventListener('play', empezarDibujo);
 video.addEventListener('resize', resizeCanvas);
 window.addEventListener('resize', resizeCanvas);
 
-video.play().catch(() => {
-    document.body.addEventListener('click', () => video.play(), { once: true });
-});
+if (!enMovil) {
+    empezarDibujo();
+
+    video.play().catch(() => {
+        document.body.addEventListener('click', () => video.play(), { once: true });
+    });
+}
 
 // ===== TEXTO EN BAJA RESOLUCIÓN, PALABRA A PALABRA =====
 // Cada palabra se dibuja dentro de un canvas chiquito y después se estira con

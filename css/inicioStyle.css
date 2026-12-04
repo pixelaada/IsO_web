@@ -193,13 +193,27 @@ body {
   animation: finalIn 380ms ease both;
 }
 
+/* La foto y las flechas comparten la fila de arriba. Las flechas siempre
+   ocupan su lugar (aunque una esté oculta), así la foto no se corre al avanzar. */
+.final__visor {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(0.5rem, 2cqw, 1.5rem);
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
 /* Entra entera y conserva su proporción: no se recorta ni se deforma. */
 .final__image {
   display: block;
+  flex: 0 1 auto;
   width: auto;
   height: auto;
   max-width: 100%;
   max-height: 100%;
+  min-width: 0;
   min-height: 0;
   object-fit: contain;
   user-select: none;
@@ -235,6 +249,47 @@ body {
   outline: 2px solid #c42b1c;
   outline-offset: 3px;
   border-radius: 2px;
+}
+
+/* Flechas de la galería: mismo rojo que el enlace, sobre el negro. */
+.final__flecha {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: clamp(2rem, 5cqh, 2.75rem);
+  height: clamp(2rem, 5cqh, 2.75rem);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  color: #c42b1c;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  transition: color 120ms ease, background-color 120ms ease;
+}
+
+.final__flecha svg {
+  display: block;
+  width: 62%;
+  height: 62%;
+}
+
+.final__flecha:hover {
+  color: #ff5a4a;
+  background: rgba(196, 43, 28, 0.14);
+}
+
+.final__flecha:focus-visible {
+  color: #ff5a4a;
+  background: rgba(196, 43, 28, 0.14);
+  outline: 2px solid #c42b1c;
+  outline-offset: 2px;
+}
+
+/* La flecha que no corresponde se esconde sin dejar de ocupar su lugar. */
+.final__flecha--oculta {
+  visibility: hidden;
 }
 
 @keyframes finalIn {
@@ -360,6 +415,26 @@ body {
   text-overflow: ellipsis;
 }
 
+/* Título que abre un archivo aparte (imagen_pobre.txt → docs/imagenpobre.pdf).
+   Se ve como enlace y no arrastra la ventana al hacer clic. */
+.window__title--link {
+  color: #a8c6ff;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.window__title--link:hover,
+.window__title--link:focus-visible {
+  color: #ffffff;
+}
+
+.window__title--link:focus-visible {
+  outline: 2px solid #c42b1c;
+  outline-offset: 2px;
+}
+
 .window__close {
   flex: none;
   display: grid;
@@ -453,6 +528,44 @@ body {
 
 .window__body p:last-child {
   margin-bottom: 0;
+}
+
+/* Títulos y listas: las ventanas con texto largo (imagen_pobre.txt) van
+   separadas en secciones con viñetas. */
+.window__body h3 {
+  margin: 1.15rem 0 0.5rem;
+  color: var(--text);
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+}
+
+.window__body h3:first-child {
+  margin-top: 0;
+}
+
+.window__body ul {
+  margin: 0 0 0.9rem;
+  padding-left: 1.1rem;
+}
+
+.window__body ul:last-child {
+  margin-bottom: 0;
+}
+
+.window__body li {
+  margin: 0 0 0.45rem;
+  padding-left: 0.15rem;
+}
+
+.window__body li:last-child {
+  margin-bottom: 0;
+}
+
+.window__body li::marker {
+  color: var(--muted);
 }
 
 /* Enlaces dentro del texto de las ventanas. */

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Hacer imágenes sin órganos</title>
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="imagenes/icono.png">
+  <link rel="stylesheet" href="css/movil.css">
+  <script defer src="js/movil.js"></script>
+</head>
+
+<body>
+  <!-- Versión para celulares y tablets: la cámara frontal en vivo, en un
+       recuadro que pierde resolución al tocarlo y arrastrarlo (ver movil.js). -->
+  <main class="movil">
+    <h1 class="movil__titulo">Hacer imágenes sin órganos</h1>
+
+    <div class="camara" id="camara">
+      <!-- El video va tapado por el canvas y no se muestra nunca: solo es la
+           fuente de la cámara. Opacidad 0 en lugar de display:none para que
+           iOS siga entregando cuadros. -->
+      <video id="camara-video" playsinline muted autoplay></video>
+      <canvas id="camara-lienzo"></canvas>
+
+      <p class="camara__aviso" id="camara-aviso" role="status">Prendiendo la cámara…</p>
+      <button class="camara__boton" id="camara-reintentar" type="button" hidden>Reintentar</button>
+    </div>
+  </main>
+
+  <noscript>
+    <p class="sin-js">Esta página necesita JavaScript para usar la cámara.</p>
+  </noscript>
+</body>
+</html>

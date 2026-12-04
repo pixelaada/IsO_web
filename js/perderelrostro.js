@@ -95,6 +95,42 @@ function siguiente() {
   }
 }
 
-precargar();
-rostro.src = alAzar();
-setInterval(siguiente, CAMBIO_MS);
+// ─────────────────────────────────────────────────────────────
+// Texto que aparece debajo de la imagen
+//
+// Al hacer clic en "ya no le queda más que la piel" se muestra la sección
+// oculta. La página crece y queda disponible el scroll, pero no baja sola.
+// ─────────────────────────────────────────────────────────────
+
+const revelado = document.querySelector('#revelado');
+const botonesRevelar = document.querySelectorAll('.banda-revelar');
+let reveladoVisible = false;
+
+function revelarTexto() {
+  if (!revelado) {
+    return;
+  }
+
+  if (!reveladoVisible) {
+    reveladoVisible = true;
+    revelado.hidden = false;
+
+    // Dos frames para que la transición de entrada se vea.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        revelado.classList.add('revelado--visible');
+      });
+    });
+  }
+}
+
+for (const boton of botonesRevelar) {
+  boton.addEventListener('click', revelarTexto);
+}
+
+// En celular aviso-pc.js tapa la página: no precargamos los 100 rostros.
+if (window.esDispositivoMovil !== true) {
+  precargar();
+  rostro.src = alAzar();
+  setInterval(siguiente, CAMBIO_MS);
+}
