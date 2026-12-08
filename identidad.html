@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Identidad</title>
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="imagenes/icono.png">
+  <link rel="stylesheet" href="css/aviso-pc.css">
+  <script src="js/aviso-pc.js"></script>
+  <link rel="stylesheet" href="css/identidad.css">
+  <script defer src="js/identidad.js"></script>
+</head>
+
+<body>
+  <!-- Texto fijo que queda detrás del mosaico. Se ve por los huecos que dejan
+       las fotos cuando giran de canto. Por ahora es un lorem ipsum. -->
+  <div class="identidad__texto" id="texto-identidad">
+    <div class="identidad__texto-interior">
+      <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Cras mattis consectetur purus sit amet fermentum. Donec ullamcorper nulla non metus auctor fringilla. Maecenas faucibus mollis interdum. Vestibulum id ligula porta felis euismod semper. Aenean lacinia bibendum nulla sed consectetur. Nullam quis risus eget urna mollis ornare vel eu leo. Curabitur blandit tempus porttitor. Etiam porta sem malesuada magna mollis euismod.</p>
+      <p>Morbi leo risus, porta ac consectetur ac, vestibulum at eros. Praesent commodo cursus magna, vel scelerisque nisl consectetur et. Sed posuere consectetur est at lobortis. Fusce dapibus, tellus ac cursus commodo, tortor mauris condimentum nibh, ut fermentum massa justo sit amet risus. Duis mollis, est non commodo luctus, nisi erat porttitor ligula, eget lacinia odio sem nec elit. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Donec sed odio dui. Nulla vitae elit libero, a pharetra augue.</p>
+      <p>Cras justo odio, dapibus ac facilisis in, egestas eget quam. Nullam id dolor id nibh ultricies vehicula ut id elit. Vivamus sagittis lacus vel augue laoreet rutrum faucibus dolor auctor. Aenean eu leo quam. Pellentesque ornare sem lacinia quam venenatis vestibulum. Sed posuere consectetur est at lobortis. Integer posuere erat a ante venenatis dapibus posuere velit aliquet. Donec id elit non mi porta gravida at eget metus. Maecenas sed diam eget risus varius blandit sit amet non magna.</p>
+    </div>
+  </div>
+
+  <!-- Mosaico de fotos cuadradas que giran en 3D. Lo arma js/identidad.js. -->
+  <main class="identidad" id="identidad" aria-hidden="true"></main>
+
+  <noscript>
+    <p class="aviso">Esta página necesita JavaScript para mostrar el mosaico.</p>
+  </noscript>
+</body>
+</html>

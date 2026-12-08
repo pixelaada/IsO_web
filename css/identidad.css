@@ -1,0 +1,116 @@
+/* Página "Identidad": mosaico de fotos que giran en 3D sobre un texto fijo. */
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #000;
+  color: #f2efe9;
+}
+
+/* Texto fijo detrás del mosaico. Se ve por los huecos que dejan las fotos
+   cuando pasan de canto. */
+.identidad__texto {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: #000;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+
+.identidad__texto--visible {
+  opacity: 1;
+}
+
+.identidad__texto-interior {
+  width: 100%;
+}
+
+.identidad__texto p {
+  margin: 0;
+  padding: 0;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: clamp(1.05rem, 1.15vw, 1.8rem);
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: justify;
+  text-justify: inter-word;
+  overflow-wrap: break-word;
+}
+
+/* Mosaico: celdas cuadradas ubicadas alrededor del centro. El zoom con la
+   rueda escala todo el lienzo desde el centro, sin reacomodar nada. */
+.identidad {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  transform-origin: 50% 50%;
+  will-change: transform;
+  opacity: 0;
+  transition: opacity 700ms ease;
+  /* El arrastre no debe seleccionar texto ni disparar gestos del navegador.
+     El cursor queda siempre igual: no se cambia en ningún momento. */
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.identidad--visible {
+  opacity: 1;
+}
+
+.identidad__celda {
+  position: absolute;
+  width: var(--lado, 210px);
+  height: var(--lado, 210px);
+  perspective: 850px;
+}
+
+/* Cada celda gira sobre su propio centro. El ángulo, el eje y la velocidad los
+   maneja js/identidad.js celda por celda. */
+.identidad__giro {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* Las dos caras llevan la misma foto: al dar media vuelta se ve espejada. */
+.identidad__cara {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.identidad__cara--atras-x {
+  transform: rotateX(180deg);
+}
+
+.identidad__cara--atras-y {
+  transform: rotateY(180deg);
+}
+
+/* Solo aparece si no hay JavaScript. */
+.aviso {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 2rem;
+  color: #8a857c;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  text-align: center;
+}

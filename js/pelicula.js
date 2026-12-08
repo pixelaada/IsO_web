@@ -156,6 +156,147 @@
   const TEXTO_DISCO_PROVISORIO =
     'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.';
 
+  // Texto que se mezcla, en rojo, con el texto de la portada que salga.
+  const TEXTO_ROJO = `
+    En los últimos años la disidencia sexual queer postpornográfica asiste a una suerte de llamado al orden de la revulsividad de sus devenires monstruosos postidentitarios, que exige credenciales de autenticidad y carta de ciudadanía. Resulta por lo menos curiosa la manera en que ciertos cuerpos que se auto-inscriben dentro de la disidencia sexual reculan a la hora, precisamente, de poner el cuerpo.
+    Si la heterosexualidad constituye un régimen político disciplinario, de producción y normalización de los cuerpos y de las subjetividades según un ideal regulatorio que invisibiliza su propia condición contingente, algunos cuerpos que se auto-proclaman queer o que auspician a viva voz la disidencia sexual son hoy, paradójicamente, quienes dejan en atroz evidencia la eficacia del orden disciplinario heteronormativo en su hacerse carne. Este fenómeno de (hetero)normalización conduce finalmente a la tolerancia hetero-friendly: la nueva integración al grito de "Straight is Beautiful" y la cesión sin conflicto de las plataformas políticas de la disidencia sexo-afectiva al orden mayoritario heterosexual. "Go straight to the queer": un juego de mesa que toda la familia puede jugar.
+    Siguiendo a David Halperin, no deja de asombrarnos la rapidez con la que la teoría queer se institucionalizó y fue aceptada por la Academia, dispositivo que, como sabemos por Monique Wittig, pertenece fundamentalmente al régimen político heterosexual. Se torna sospechosamente extraña esta rapidez si pensamos que lo queer —no como teoría sino como praxis vital— sostenía una política radical derivada de su postura antiasimilacionista, de su abrazo de choque con lo anormal y lo marginal que ahora parece ser canonizado y absorbido mayormente por instituciones de conocimiento heterosexuales, como nunca lo fueron antes de los "estudios gay-lésbicos", claramente porque quien se denomina así tiene que hacerse cargo políticamente de su existencia contra-heterosexual. Aparentemente, la teoría prevaleció sobre la práctica, y "si es teoría", razonaron los académicos, "es una mera extensión de lo que gente importante ya venía haciendo". Queer como marca registrada para estudios, teorías, eventos, bandas de cumbia y otros géneros, viene a ser un lugar "in" y "fashion" para que algunos cuerpos heteros se diviertan un ratito como putitos sin luego tener miedo de que algún otro hetero los ataque en las calles.
+    Nuestro juego de guerra contra el heterocapitalismo es bien otro. En él se tratará, entonces, de escapar de estos enclaves identitarios y de buena conciencia que la llamada al orden de lo hetero-queer también reclama, algo así como movilizar un devenir queer de lo Queer, devenir imperceptibles, el anomal del anormal, que nuestro deseo resista inclasificable, móvil, errante y mutando mutante y que al mismo tiempo no funcione como la coartada para que los heteros puedan estar codo a codo con nosotras sin cuestionar sus prácticas, dado que lo queer permite a-identitariamente que estemos todos juntos en capilla.
+    ¿Cómo? No se nos ocurre otra forma que inventando contra-placeres, contra-sexualidades, amistades políticas. Esto supone, claro, coger con todo tipo de cuerpos, no solo con aquellos que la hetero o la homonorma territorializan como “cuerpos deseables”, pero no coger de cualquier forma, coger de las maneras diversas, desgenitalizantes, y abyectas. Coger exige un cómo, una ética sexo-afectiva de desprogramación, cuestión de activar, desde la invención de nuevas prácticas contra-sexuales, derivas deseantes que fisuren, micropolíticamente, el orden molar de las identidades que la heterosexualidad como régimen político nos bioasignó. Y al mismo tiempo un “no coger”, un ascetismo reflexivo de los placeres, porque como ya hemos rezado hasta el hartazgo la gran frase de Foucault, decirle que Sí al sexo no es decirle No al poder. Y por supuesto... dejar de ir a las muestras de arte y dejar de esperar nada del mundo de la Academia...
+  `;
+
+  // Divide un texto en oraciones terminadas en . ! o ?. Conserva el signo y
+  // las comillas de cierre.
+  function dividirOraciones(texto) {
+    const limpio = texto.replace(/\s+/g, ' ').trim();
+    const oraciones = [];
+    const regex = /[^.!?]+[.!?]+["'”’»)]*/g;
+    let ultimo = 0;
+    let coincidencia;
+
+    while ((coincidencia = regex.exec(limpio))) {
+      const oracion = coincidencia[0].trim();
+
+      if (oracion) {
+        oraciones.push(oracion);
+      }
+
+      ultimo = coincidencia.index + coincidencia[0].length;
+    }
+
+    const resto = limpio.slice(ultimo).trim();
+
+    if (resto) {
+      oraciones.push(resto);
+    }
+
+    return oraciones;
+  }
+
+  const ABREVIATURAS = new Set([
+    'dr', 'dra', 'sr', 'sra', 'srta', 'mr', 'mrs', 'ms', 'st', 'no',
+    'vs', 'etc', 'prof', 'ud', 'uds', 'p', 'pág', 'pag', 'ej', 'av',
+    'j', 'o', 's', 'uu',
+  ]);
+
+  // Devuelve las posiciones del texto base donde termina una oración y
+  // empieza otra, para insertar el texto rojo sin cortar oraciones.
+  function buscarCortesDeOracion(texto) {
+    const cortes = [];
+    const regex = /[.!?]+["'”’»)]*\s+/g;
+    let coincidencia;
+
+    while ((coincidencia = regex.exec(texto))) {
+      const fin = coincidencia.index + coincidencia[0].length;
+      const antes = texto.slice(0, coincidencia.index);
+      const despues = texto.slice(fin);
+      const palabra =
+        (antes.match(/([A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)$/) || [])[1] || '';
+
+      if (ABREVIATURAS.has(palabra.toLowerCase())) {
+        continue;
+      }
+
+      if (!/^["'“”‘’«(¡¿A-ZÁÉÍÓÚÜÑ0-9]/.test(despues)) {
+        continue;
+      }
+
+      cortes.push(fin);
+    }
+
+    return cortes;
+  }
+
+  function elegirIndicesAlAzar(cantidad, total) {
+    const indices = Array.from({ length: total }, (_, i) => i);
+
+    for (let i = indices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+
+    return indices.slice(0, cantidad).sort((a, b) => a - b);
+  }
+
+  // Elige un corte por franja para que las partes rojas queden repartidas a lo
+  // largo de todo el texto, sin amontonarse en un solo tramo.
+  function elegirCortesDistribuidos(cantidad, total) {
+    const indices = [];
+
+    for (let i = 0; i < cantidad; i++) {
+      const desde = Math.floor((i * total) / cantidad);
+      const hasta = Math.floor(((i + 1) * total) / cantidad) - 1;
+      const indice = desde + Math.floor(Math.random() * (hasta - desde + 1));
+      indices.push(indice);
+    }
+
+    return indices;
+  }
+
+  // Mezcla una parte aleatoria de las oraciones del texto rojo entre las
+  // oraciones del texto base, conservando el orden de las rojas.
+  function mezclarTexto(base, rojo) {
+    const oracionesRojas = dividirOraciones(limpiarTexto(rojo));
+    const cortes = buscarCortesDeOracion(base);
+
+    if (oracionesRojas.length === 0 || cortes.length === 0) {
+      return [{ texto: base, rojo: false }];
+    }
+
+    const totalRojas = oracionesRojas.length;
+    const minimo = Math.max(1, Math.ceil(totalRojas * 0.25));
+    const maximo = Math.max(minimo, Math.floor(totalRojas * 0.5));
+    let cantidad =
+      minimo + Math.floor(Math.random() * (maximo - minimo + 1));
+
+    cantidad = Math.min(cantidad, cortes.length);
+
+    const indicesRojos = elegirIndicesAlAzar(cantidad, totalRojas);
+    const indicesCortes = elegirCortesDistribuidos(cantidad, cortes.length);
+    const piezas = [];
+    let inicio = 0;
+
+    for (let i = 0; i < cantidad; i++) {
+      const corte = cortes[indicesCortes[i]];
+      const textoBase = base.slice(inicio, corte);
+
+      if (textoBase) {
+        piezas.push({ texto: textoBase, rojo: false });
+      }
+
+      piezas.push({ texto: oracionesRojas[indicesRojos[i]], rojo: true });
+      inicio = corte;
+    }
+
+    const resto = base.slice(inicio);
+
+    if (resto) {
+      piezas.push({ texto: resto, rojo: false });
+    }
+
+    return piezas;
+  }
+
   // ── Renderer ────────────────────────────────────────────────
   let renderer;
 
@@ -753,6 +894,8 @@
   const textoDisco = limpiarTexto(
     TEXTOS_DISCO[indiceTapa] || TEXTO_DISCO_PROVISORIO,
   );
+  // La mezcla se sortea una sola vez por carga de página.
+  const piezasTexto = mezclarTexto(textoDisco, TEXTO_ROJO);
   const cargador = new THREE.TextureLoader();
 
   function cargarTextura(ruta) {
@@ -872,12 +1015,32 @@
     }
   }
 
+  function pintarTextoFondo() {
+    if (!fondoParrafo) {
+      return;
+    }
+
+    fondoParrafo.textContent = '';
+
+    for (const pieza of piezasTexto) {
+      if (pieza.rojo) {
+        const span = document.createElement('span');
+        span.className = 'texto-fondo__rojo';
+        span.textContent = pieza.texto;
+        fondoParrafo.appendChild(span);
+        fondoParrafo.appendChild(document.createTextNode(' '));
+      } else {
+        fondoParrafo.appendChild(document.createTextNode(pieza.texto));
+      }
+    }
+  }
+
   function mostrarTextoFondo() {
     if (!fondoTexto || !fondoParrafo) {
       return;
     }
 
-    fondoParrafo.textContent = textoDisco;
+    pintarTextoFondo();
     fondoTexto.classList.add('texto-fondo--visible');
     fondoTexto.setAttribute('aria-hidden', 'false');
     textoFondoVisible = true;

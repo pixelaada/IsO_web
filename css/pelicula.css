@@ -99,6 +99,11 @@ body {
   overflow-wrap: break-word;
 }
 
+/* Partes del texto que se mezclan en rojo. */
+.texto-fondo__rojo {
+  color: #ff2b2b;
+}
+
 /* Solo aparece si no hay JavaScript o si el navegador no puede iniciar WebGL. */
 .aviso,
 .error {
